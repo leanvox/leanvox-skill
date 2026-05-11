@@ -33,7 +33,8 @@ scripts/tts.sh "Hello world" --model standard --voice af_heart --output hello.mp
 ### Transcribe Audio
 ```bash
 scripts/stt.sh audio.mp3                          # sync (< 5 min)
-scripts/stt.sh audio.mp3 --async                   # async (> 5 min)
+scripts/stt.sh audio.mp3 --no-wait                 # schedule async job
+scripts/stt.sh audio.mp3 --force-async             # force async even for short files
 ```
 
 ### Multi-Speaker Dialogue
@@ -64,7 +65,7 @@ For the complete curated voice catalog, see `references/voice-catalog.md`.
 ## Key Constraints
 
 - **Max text length**: 10,000 Unicode characters per request
-- **Async threshold**: Use async for text > 5,000 chars or audio files > 5 minutes
+- **Async threshold**: Use async for text > 5,000 chars or audio files > 5 minutes. STT async jobs are tracked with `/v1/jobs/{job_id}`.
 - **Billing minimum**: 100 characters (shorter text billed as 100)
 - **Audio format**: Returns MP3 via presigned URL (download separately, no auth header)
 - **Rate limits**: 60 RPM (free), 1,000 RPM (paid)

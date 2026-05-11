@@ -49,7 +49,7 @@ if $ASYNC; then
     -d "$JSON")
   JOB_ID=$(echo "$RESPONSE" | jq -r '.job_id')
   echo "Async job started: $JOB_ID"
-  echo "Check status: curl -H 'Authorization: Bearer $API_KEY' $API_BASE/v1/tts/jobs/$JOB_ID"
+  echo "Check status: curl -H 'Authorization: Bearer $API_KEY' $API_BASE/v1/jobs/$JOB_ID"
 else
   # Sync generation — returns audio URL
   RESPONSE=$(curl -s -X POST "$API_BASE/v1/tts/generate" \
