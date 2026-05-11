@@ -26,12 +26,30 @@ Same params as `/v1/tts/generate`.
 **Response**: `{"job_id": "abc-123", "status": "queued"}`
 
 ### GET /v1/tts/jobs/{job_id}
-Check async job status.
+Legacy TTS-only alias. Prefer canonical `GET /v1/jobs/{job_id}` for both TTS and STT jobs.
 
 **Response**: `{"job_id": "abc-123", "status": "completed", "audio_url": "https://...", "chunks_completed": 10, "chunks_total": 10}`
 
 ### GET /v1/tts/jobs
-List all jobs.
+Legacy TTS-only alias. Prefer canonical `GET /v1/jobs?type=tts`.
+
+**Response**: `{"jobs": [...]}`
+
+### GET /v1/jobs/{job_id}
+Check async TTS or STT job status.
+
+**Response**:
+```json
+{
+  "id": "job_abc123",
+  "job_type": "stt",
+  "status": "completed",
+  "result": {"id": "tr_abc123", "formatted_transcript": "..."}
+}
+```
+
+### GET /v1/jobs
+List async jobs. Use `?type=stt`, `?type=tts`, or `?type=all`.
 
 **Response**: `{"jobs": [...]}`
 
@@ -70,16 +88,32 @@ Transcribe audio file. Diarization included free.
 | Param | Type | Required | Description |
 |-------|------|----------|-------------|
 | file | file | yes | Audio file (WAV, MP3, etc.) |
-| features | string | no | `summary` to include Claude Haiku summary |
+| features | JSON array | no | `["transcript","diarization"]` by default. Add `"summary"` for AI summary |
 | language | string | no | ISO code for forced language |
+| force_async | boolean string | no | Set `true` to schedule a background STT job |
 
-**Response**:
+**Synchronous response**:
 ```json
 {
-  "text": "Hello world...",
-  "segments": [{"start": 0.0, "end": 1.5, "text": "Hello", "speaker": "SPEAKER_00"}],
+  "id": "tr_abc123",
   "duration_seconds": 45.2,
-  "summary": "A conversation about..."
+  "language": "en",
+  "formatted_transcript": "Speaker 1: Hello world...",
+  "transcript": {
+    "text": "Hello world...",
+    "segments": [{"start": 0.0, "end": 1.5, "text": "Hello", "speaker": "SPEAKER_00"}]
+  }
+}
+```
+
+**Scheduled response (`202 Accepted`)**:
+```json
+{
+  "job_id": "job_abc123",
+  "job_type": "stt",
+  "status": "pending",
+  "poll_url": "/v1/jobs/job_abc123",
+  "message": "Track progress with poll_url."
 }
 ```
 
